@@ -1,0 +1,5 @@
+{
+  "description": "Compare quantities, units, items and delivery dates in local EDIFACT D.96A orders and responses.",
+  "compare": "Compare ORDERS and ORDRSP files",
+  "demo": "Run sample comparison"
+}

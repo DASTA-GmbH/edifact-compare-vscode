@@ -1,0 +1,58 @@
+{
+  "name": "edifact-compare",
+  "displayName": "DASTA EDIFACT Compare",
+  "description": "%description%",
+  "publisher": "dasta-gmbh",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "EDIFACT",
+    "ORDERS",
+    "ORDRSP",
+    "EDI"
+  ],
+  "extensionKind": [
+    "ui"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": {
+      "supported": false
+    }
+  },
+  "main": "./src/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "dastaEdifact.compare",
+        "title": "%compare%",
+        "category": "DASTA EDIFACT"
+      },
+      {
+        "command": "dastaEdifact.demo",
+        "title": "%demo%",
+        "category": "DASTA EDIFACT"
+      }
+    ]
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/DASTA-GmbH/edifact-compare-vscode.git"
+  },
+  "bugs": {
+    "url": "https://github.com/DASTA-GmbH/edifact-compare-vscode/issues"
+  },
+  "homepage": "https://github.com/DASTA-GmbH/edifact-compare-vscode#readme",
+  "author": "DASTA GmbH"
+}

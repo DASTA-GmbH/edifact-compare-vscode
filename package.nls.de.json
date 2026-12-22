@@ -1,0 +1,5 @@
+{
+  "description": "Mengen, Einheiten, Artikel und Liefertermine in lokalen EDIFACT-D.96A-Bestellungen und Bestellantworten vergleichen.",
+  "compare": "ORDERS- und ORDRSP-Dateien vergleichen",
+  "demo": "Beispielvergleich starten"
+}

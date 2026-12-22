@@ -1,0 +1,6 @@
+{
+  "name": "local-host-test",
+  "publisher": "local-tests",
+  "version": "0.0.1",
+  "engines": { "vscode": "^1.85.0" }
+}
