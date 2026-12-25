@@ -3,7 +3,7 @@
   "displayName": "DASTA EDIFACT Compare",
   "description": "%description%",
   "publisher": "dasta-gmbh",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "Apache-2.0",
   "engines": {
     "vscode": "^1.85.0"
@@ -15,7 +15,9 @@
     "EDIFACT",
     "ORDERS",
     "ORDRSP",
-    "EDI"
+    "EDI",
+    "D96A",
+    "order response"
   ],
   "extensionKind": [
     "ui"
@@ -53,6 +55,11 @@
   "bugs": {
     "url": "https://github.com/DASTA-GmbH/edifact-compare-vscode/issues"
   },
-  "homepage": "https://github.com/DASTA-GmbH/edifact-compare-vscode#readme",
-  "author": "DASTA GmbH"
+  "homepage": "https://www.dasta-gmbh.de/en/insights/edifact-compare/",
+  "author": "DASTA GmbH",
+  "icon": "icon.png",
+  "galleryBanner": {
+    "color": "#122541",
+    "theme": "dark"
+  }
 }

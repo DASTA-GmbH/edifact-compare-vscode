@@ -4,9 +4,11 @@
 
 **English** · Check how an order response changes the original lines. This VS Code Desktop extension compares two saved files within a limited UN/EDIFACT D.96A profile. English instructions follow below.
 
+[Praxisbeispiel mit zwei Bestellpositionen](https://www.dasta-gmbh.de/wissen/edifact-compare/) · [Step-by-step guide](https://www.dasta-gmbh.de/en/insights/edifact-compare/)
+
 ## In zwei Minuten ausprobieren
 
-1. In VS Code Desktop ab 1.85 die Ansicht **Erweiterungen** öffnen. Im Menü mit den drei Punkten **Aus VSIX installieren** wählen und die lokale Datei `edifact-compare-0.1.0.vsix` öffnen. Das lokale Testpaket ist unsigniert. Die Publisher-ID ist vorläufig.
+1. Laden Sie das unsignierte Paket `edifact-compare-0.1.1.vsix` aus den [GitHub-Releases](https://github.com/DASTA-GmbH/edifact-compare-vscode/releases) herunter. Öffnen Sie in VS Code Desktop ab 1.85 **Erweiterungen** und wählen Sie im Dreipunktmenü **Aus VSIX installieren**. Falls Sie den Katalog verwenden, prüfen Sie dort die Kennung `dasta-gmbh.edifact-compare`.
 2. Mit **F1** die Befehlspalette öffnen und **DASTA EDIFACT** eingeben. **Beispielvergleich starten** öffnet einen Textbericht zu zwei mitgelieferten, frei erfundenen Nachrichten.
 3. Im Beispiel kommt Artikel A-100 zweimal vor. Suchen Sie nach **LIN 10** und **LIN 30**. Nur die erste der beiden Positionen taucht in der Antwort auf.
 
@@ -42,7 +44,7 @@ Die Erweiterung liest ausschließlich die ausgewählten lokalen Dateien bzw. die
 
 ## Try it in two minutes
 
-1. In VS Code Desktop 1.85 or later, open **Extensions**, choose **Install from VSIX** from the three-dot menu and select `edifact-compare-0.1.0.vsix`. The local test build is unsigned and uses a provisional publisher ID.
+1. Download the unsigned `edifact-compare-0.1.1.vsix` package from [GitHub Releases](https://github.com/DASTA-GmbH/edifact-compare-vscode/releases). In VS Code Desktop 1.85 or later, open **Extensions** and select **Install from VSIX** from the three-dot menu. If using a registry, check the extension ID `dasta-gmbh.edifact-compare`.
 2. Press **F1**, type **DASTA EDIFACT** and choose **Run sample comparison**. Both bundled messages are fictional.
 3. Find **LIN 10** and **LIN 30**. Both lines order A-100, but the response includes only the first one.
 

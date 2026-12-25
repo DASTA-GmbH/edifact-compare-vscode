@@ -1,5 +1,5 @@
 {
-  "description": "Mengen, Einheiten, Artikel und Liefertermine in lokalen EDIFACT-D.96A-Bestellungen und Bestellantworten vergleichen.",
+  "description": "EDIFACT ORDERS und ORDRSP lokal vergleichen. Fehlende Positionen und Änderungen bei Menge, Einheit oder Termin erkennen. Begrenztes D.96A-Profil.",
   "compare": "ORDERS- und ORDRSP-Dateien vergleichen",
   "demo": "Beispielvergleich starten"
 }

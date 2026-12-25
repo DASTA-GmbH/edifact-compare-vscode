@@ -1,5 +1,5 @@
 {
-  "description": "Compare quantities, units, items and delivery dates in local EDIFACT D.96A orders and responses.",
+  "description": "Compare EDIFACT ORDERS and ORDRSP locally. Spot missing lines and changes to quantities, units or delivery dates. Limited D.96A profile.",
   "compare": "Compare ORDERS and ORDRSP files",
   "demo": "Run sample comparison"
 }
