@@ -1,0 +1,105 @@
+name: First Open VSX release of EDIFACT Compare 0.1.1
+run-name: First Open VSX release 0.1.1 · ${{ github.actor }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type dasta-gmbh.edifact-compare@0.1.1 to confirm the first upload
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: edifact-compare-publish
+  cancel-in-progress: false
+
+jobs:
+  first-open-vsx:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: open-vsx
+    env:
+      SHA256: 0befb0c6d0a1938f14e2c1de4a76b70758fdb61e507d723effbf7ca0a96c7ba5
+    steps:
+      - name: Require this repository, main branch and approval for precisely 0.1.1
+        env:
+          REQUEST: ${{ inputs.confirm }}
+          ENABLED: ${{ vars.PUBLISH_ENABLED }}
+          APPROVED: ${{ vars.APPROVED_SHA256 }}
+        run: |
+          set -eu
+          test "$GITHUB_REPOSITORY" = DASTA-GmbH/edifact-compare-vscode
+          test "$GITHUB_REPOSITORY_ID" = 1507855303
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$REQUEST" = 'dasta-gmbh.edifact-compare@0.1.1'
+          test "$ENABLED" = true
+          test "$APPROVED" = "$SHA256"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check the release validator and publishing tool definitions
+        run: |
+          sha256sum --check - <<'HASHES'
+          18e4a3505a6c1ccba3fa22d4a9511161f361193d1a3c676a5ca6839b73a47122  .github/publish/verify.py
+          f9fb559b61467c44b7f4256eff1ac5e67c107997d3a6e323698a5adf4e6b3032  .github/publish/package.json
+          bf524b169481fc63f5f11c79b2d7c5c5e74c4e258bd85b7fbbaf68479a31f7d6  .github/publish/package-lock.json
+          HASHES
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22.24.0'
+          package-manager-cache: false
+      - name: Install pinned publishing tools without lifecycle scripts
+        run: npm ci --prefix .github/publish --ignore-scripts --no-audit --no-fund
+
+      - name: Verify the original VSIX and confirm this is the first release
+        env:
+          RELEASE_METADATA_TOKEN: ${{ github.token }}
+        shell: python
+        run: |
+          import json
+          import os
+          import sys
+          import urllib.error
+          from pathlib import Path
+          sys.path.insert(0, ".github/publish")
+          import verify
+
+          package = verify.release("0.1.1", os.environ["SHA256"])
+          base = "https://open-vsx.org/api/dasta-gmbh"
+          namespace = json.loads(verify.fetch(base))
+          verify.require(namespace["name"] == "dasta-gmbh", "Unexpected namespace")
+          extensions = namespace["extensions"]
+          verify.require(isinstance(extensions, dict) and
+                         not any(key.lower() == "edifact-compare" for key in extensions),
+                         "Inspect existing Open VSX namespace entries")
+          try:
+              verify.fetch(base + "/edifact-compare")
+          except urllib.error.HTTPError as error:
+              with error:
+                  if error.code != 404:
+                      raise
+                  result = json.loads(error.read(65536))
+                  verify.require(result.get("error") == "Extension not found: dasta-gmbh.edifact-compare",
+                                 "Unexpected Open VSX reply")
+          else:
+              raise RuntimeError("The extension already exists. Do not upload again.")
+          with Path("reviewed.vsix").open("xb") as output:
+              output.write(package)
+
+      - name: Submit only the reviewed GitHub release to Open VSX
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+          OVSX_REGISTRY_URL: https://open-vsx.org
+          OVSX_TRUSTED_PUBLISHING: 'false'
+        run: |
+          set -eu
+          test -n "$OVSX_PAT" || { echo "::error::Missing Open VSX environment token"; exit 1; }
+          printf '%s  reviewed.vsix\n' "$SHA256" | sha256sum --check -
+          .github/publish/node_modules/.bin/ovsx publish --packagePath reviewed.vsix
