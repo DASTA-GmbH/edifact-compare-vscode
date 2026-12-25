@@ -49,6 +49,8 @@ jobs:
         with:
           persist-credentials: false
       - name: Verify the release, tag sources, package and both manifests
+        env:
+          RELEASE_METADATA_TOKEN: ${{ github.token }}
         run: python3 .github/publish/verify.py check
 
   microsoft:
@@ -79,6 +81,8 @@ jobs:
       - name: Install pinned publishing tools without lifecycle scripts
         run: npm ci --prefix .github/publish --ignore-scripts --no-audit --no-fund
       - name: Validate the exact bytes again and reject public duplicates
+        env:
+          RELEASE_METADATA_TOKEN: ${{ github.token }}
         run: python3 .github/publish/verify.py microsoft
       - name: Publish via OIDC to marketplace
         run: |
@@ -115,6 +119,8 @@ jobs:
       - name: Install pinned publishing tools without lifecycle scripts
         run: npm ci --prefix .github/publish --ignore-scripts --no-audit --no-fund
       - name: Validate the exact bytes again and reject public duplicates
+        env:
+          RELEASE_METADATA_TOKEN: ${{ github.token }}
         run: python3 .github/publish/verify.py open-vsx
       - name: Publish via OIDC to open-vsx
         run: |

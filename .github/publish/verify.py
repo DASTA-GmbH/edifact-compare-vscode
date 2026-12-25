@@ -38,6 +38,15 @@ def validate_inputs(version, digest):
 
 def fetch(url):
     request = urllib.request.Request(url, headers={"User-Agent": "DASTA-EDIFACT-release-check"})
+    # Only GitHub release metadata needs authentication. Never forward the
+    # credential to redirects, release downloads, source archives or stores.
+    if re.fullmatch(r"https://api\.github\.com/repos/" + re.escape(REPO) +
+                    r"/releases/tags/v[0-9]+\.[0-9]+\.[0-9]+", url):
+        token = os.environ.get("RELEASE_METADATA_TOKEN")
+        if os.environ.get("GITHUB_ACTIONS") == "true":
+            require(token, "Missing GitHub Actions token for release metadata")
+        if token:
+            request.add_unredirected_header("Authorization", "Bearer " + token)
     with urllib.request.urlopen(request, timeout=30) as response:
         data = response.read(LIMIT + 1)
         require(response.status == 200 and len(data) <= LIMIT, "Unexpected status or size")
