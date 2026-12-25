@@ -1,0 +1,125 @@
+name: Publish EDIFACT Compare
+run-name: EDIFACT ${{ inputs.version }} · ${{ inputs.target }} · ${{ github.actor }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Registry (check validates the release without publishing)
+        type: choice
+        required: true
+        default: check
+        options: [check, microsoft, open-vsx, both]
+      version:
+        description: Stable version without v
+        type: string
+        required: true
+      sha256:
+        description: Reviewed VSIX SHA-256 (64 lowercase hex characters)
+        type: string
+        required: true
+
+permissions: {}
+concurrency:
+  group: edifact-compare-publish
+  cancel-in-progress: false
+
+env:
+  VERSION: ${{ inputs.version }}
+  SHA256: ${{ inputs.sha256 }}
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Require this repository, main branch and a fresh dispatch
+        env:
+          REQUEST: ${{ inputs.target }}
+        run: |
+          set -eu
+          test "$GITHUB_REPOSITORY" = DASTA-GmbH/edifact-compare-vscode
+          test "$GITHUB_REPOSITORY_ID" = 1507855303
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          case "$REQUEST" in check|microsoft|open-vsx|both) ;; *) exit 1 ;; esac
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify the release, tag sources, package and both manifests
+        run: python3 .github/publish/verify.py check
+
+  microsoft:
+    needs: verify
+    if: inputs.target == 'microsoft' || inputs.target == 'both'
+    environment: marketplace
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Require explicit activation in marketplace
+        env:
+          ENABLED: ${{ vars.PUBLISH_ENABLED }}
+          APPROVED: ${{ vars.APPROVED_SHA256 }}
+        run: |
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test -n "$APPROVED" && test "$APPROVED" = "$SHA256" || { echo "::error::Release digest not enabled for this registry"; exit 1; }
+          test "$ENABLED" = true || { echo "::error::marketplace publishing disabled"; exit 1; }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22.24.0'
+          package-manager-cache: false
+      - name: Install pinned publishing tools without lifecycle scripts
+        run: npm ci --prefix .github/publish --ignore-scripts --no-audit --no-fund
+      - name: Validate the exact bytes again and reject public duplicates
+        run: python3 .github/publish/verify.py microsoft
+      - name: Publish via OIDC to marketplace
+        run: |
+          set -eu
+          unset VSCE_PAT OVSX_PAT OVSX_REGISTRY_URL
+          printf '%s  reviewed.vsix\n' "$SHA256" | sha256sum --check -
+          .github/publish/node_modules/.bin/vsce publish --oidc --packagePath reviewed.vsix
+
+  open-vsx:
+    needs: verify
+    if: inputs.target == 'open-vsx' || inputs.target == 'both'
+    environment: open-vsx
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Require explicit activation in open-vsx
+        env:
+          ENABLED: ${{ vars.PUBLISH_ENABLED }}
+          APPROVED: ${{ vars.APPROVED_SHA256 }}
+        run: |
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test -n "$APPROVED" && test "$APPROVED" = "$SHA256" || { echo "::error::Release digest not enabled for this registry"; exit 1; }
+          test "$ENABLED" = true || { echo "::error::open-vsx publishing disabled"; exit 1; }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22.24.0'
+          package-manager-cache: false
+      - name: Install pinned publishing tools without lifecycle scripts
+        run: npm ci --prefix .github/publish --ignore-scripts --no-audit --no-fund
+      - name: Validate the exact bytes again and reject public duplicates
+        run: python3 .github/publish/verify.py open-vsx
+      - name: Publish via OIDC to open-vsx
+        run: |
+          set -eu
+          unset VSCE_PAT OVSX_PAT OVSX_REGISTRY_URL
+          printf '%s  reviewed.vsix\n' "$SHA256" | sha256sum --check -
+          .github/publish/node_modules/.bin/ovsx publish --trusted-publishing --packagePath reviewed.vsix
+
